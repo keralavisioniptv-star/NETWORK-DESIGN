@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional FTTH Network Designer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(to right, #60a5fa, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            color: #cbd5e1;
+        }
+        
+        .app-container {
+            display: flex;
+            gap: 20px;
+            height: calc(100vh - 220px);
+        }
+        
+        /* Toolbar Styles */
+        .toolbar {
+            width: 320px;
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            max-height: 100%;
+        }
+        
+        .toolbar-section {
+            background: rgba(30, 40, 70, 0.7);
+            border-radius: 12px;
+            padding: 15px;
+        }
+        
+        .toolbar-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #93c5fd;
+        }
+        
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .component-item {
+            background: rgba(40, 55, 90, 0.7);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 80px;
+        }
+        
+        .component-item:hover {
+            background: rgba(50, 70, 110, 0.9);
+            transform: translateY(-3px);
+            border-color: #4a6cf7;
+        }
+        
+        .component-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: #60a5fa;
+        }
+        
+        .component-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .btn {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #4a6cf7, #60a5fa);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(to right, #16a34a, #22c55e);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(to right, #d97706, #f59e0b);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(to right, #dc2626, #ef4444);
+            color: white;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        /* Canvas Styles */
+        .canvas-container {
+            flex: 1;
+            background: rgba(2, 8, 23, 0.9);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .canvas-toolbar {
+            background: rgba(15, 23, 42, 0.9);
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid rgba(67, 56, 202, 0.3);
+        }
+        
+        .canvas-toolbar-btn {
+            background: rgba(30, 40, 70, 0.7);
+            border: none;
+            color: #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .canvas-toolbar-btn.active, .canvas-toolbar-btn:hover {
+            background: rgba(67, 56, 202, 0.5);
+            color: white;
+        }
+        
+        #networkCanvas {
+            flex: 1;
+            position: relative;
+            cursor: default;
+            overflow: hidden;
+        }
+        
+        /* Component Styles */
+        .component {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(30, 40, 70, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            cursor: move;
+            z-index: 10;
+            padding: 8px;
+        }
+        
+        .component.selected {
+            box-shadow: 0 0 0 3px #60a5fa, 0 0 20px rgba(96, 165, 250, 0.7);
+            transform: scale(1.05);
+        }
+        
+        .component-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        
+        .component-label {
+            font-size: 0.75rem;
+            text-align: center;
+            padding: 0 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .connection {
+            position: absolute;
+            background: linear-gradient(to right, #16a34a, #22c55e);
+            height: 4px;
+            transform-origin: 0 50%;
+            z-index: 5;
+            border-radius: 2px;
+        }
+        
+        .connection.duct {
+            background: linear-gradient(to right, #d97706, #f59e0b);
+            height: 6px;
+        }
+        
+        .connection.aerial {
+            background: linear-gradient(to right, #7c3aed, #a78bfa);
+            height: 3px;
+            box-shadow: 0 0 5px rgba(124, 58, 237, 0.5);
+        }
+        
+        /* Properties Panel */
+        .properties-panel {
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .properties-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #93c5fd;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .property-group {
+            margin-bottom: 15px;
+        }
+        
+        .property-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        .property-label {
+            width: 120px;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+        
+        .property-value {
+            flex: 1;
+            color: #e2e8f0;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            margin-bottom: 5px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        
+        .input-group input, .input-group select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            background: rgba(30, 40, 70, 0.7);
+            color: white;
+        }
+        
+        /* Status Bar */
+        .status-bar {
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 150px;
+        }
+        
+        .status-value {
+            font-weight: 600;
+            color: #60a5fa;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .app-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .toolbar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .canvas-container {
+                height: 500px;
+            }
+        }
+        
+        /* Cable Type Selector */
+        .cable-type-selector {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .cable-type-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            border: 2px solid transparent;
+        }
+        
+        .cable-type-btn.active {
+            border-color: #60a5fa;
+            background: rgba(96, 165, 250, 0.2);
+        }
+        
+        .cable-type-btn.duct {
+            background: rgba(217, 119, 6, 0.2);
+        }
+        
+        .cable-type-btn.aerial {
+            background: rgba(124, 58, 237, 0.2);
+        }
+        
+        .cable-type-btn.direct {
+            background: rgba(22, 163, 74, 0.2);
+        }
+        
+        /* Connection Mode Indicator */
+        .connection-mode {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: none;
+            z-index: 100;
+        }
+        
+        .connection-mode.active {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Loading Indicator */
+        .loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(96, 165, 250, 0.3);
+            border-radius: 50%;
+            border-top-color: #60a5fa;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-network-wired"></i> Professional FTTH Network Designer</h1>
+            <p class="subtitle">Design, simulate, and manage your Fiber to the Home network with advanced junction points, cable types, and detailed properties</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="toolbar">
+                <div class="toolbar-section">
+                    <h2 class="toolbar-title"><i class="fas fa-cube"></i> Network Components</h2>
+                    <div class="components-grid">
+                        <div class="component-item" data-type="olt">
+                            <div class="component-icon"><i class="fas fa-server"></i></div>
+                            <div class="component-name">OLT</div>
+                        </div>
+                        <div class="component-item" data-type="splitter">
+                            <div class="component-icon"><i class="fas fa-project-diagram"></i></div>
+                            <div class="component-name">Splitter</div>
+                        </div>
+                        <div class="component-item" data-type="fdh">
+                            <div class="component-icon"><i class="fas fa-box-open"></i></div>
+                            <div class="component-name">FDH</div>
+                        </div>
+                        <div class="component-item" data-type="fap">
+                            <div class="component-icon"><i class="fas fa-home"></i></div>
+                            <div class="component-name">FAP</div>
+                        </div>
+                        <div class="component-item" data-type="terminal">
+                            <div class="component-icon"><i class="fas fa-plug"></i></div>
+                            <div class="component-name">Terminal</div>
+                        </div>
+                        <div class="component-item" data-type="junction">
+                            <div class="component-icon"><i class="fas fa-grip-lines"></i></div>
+                            <div class="component-name">Junction</div>
+                        </div>
+                        <div class="component-item" data-type="pole">
+                            <div class="component-icon"><i class="fas fa-tower-broadcast"></i></div>
+                            <div class="component-name">Pole</div>
+                        </div>
+                        <div class="component-item" data-type="manhole">
+                            <div class="component-icon"><i class="fas fa-dungeon"></i></div>
+                            <div class="component-name">Manhole</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="toolbar-section">
+                    <h2 class="toolbar-title"><i class="fas fa-plug"></i> Connection Tools</h2>
+                    <div class="actions">
+                        <button id="connectionModeBtn" class="btn btn-success">
+                            <i class="fas fa-link"></i> Connection Mode
+                        </button>
+                        <div class="cable-type-selector">
+                            <div class="cable-type-btn active direct" data-type="direct">Direct Burial</div>
+                            <div class="cable-type-btn duct" data-type="duct">Duct</div>
+                            <div class="cable-type-btn aerial" data-type="aerial">Aerial</div>
+                        </div>
+                        <button id="autoRouteBtn" class="btn btn-warning">
+                            <i class="fas fa-route"></i> Auto Route
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="toolbar-section">
+                    <h2 class="toolbar-title"><i class="fas fa-tools"></i> Actions</h2>
+                    <div class="actions">
+                        <button id="editBtn" class="btn btn-primary" disabled>
+                            <i class="fas fa-edit"></i> Edit Properties
+                        </button>
+                        <button id="deleteBtn" class="btn btn-danger" disabled>
+                            <i class="fas fa-trash-alt"></i> Delete Selected
+                        </button>
+                        <button id="duplicateBtn" class="btn btn-primary" disabled>
+                            <i class="fas fa-copy"></i> Duplicate
+                        </button>
+                        <button id="clearBtn" class="btn btn-danger">
+                            <i class="fas fa-broom"></i> Clear All
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="toolbar-section">
+                    <h2 class="toolbar-title"><i class="fas fa-file-export"></i> Export & Import</h2>
+                    <div class="actions">
+                        <button id="exportBtn" class="btn btn-primary">
+                            <i class="fas fa-download"></i> Export Network
+                        </button>
+                        <button id="importBtn" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Import Network
+                        </button>
+                        <input type="file" id="importFile" accept=".json" style="display: none;">
+                    </div>
+                </div>
+                
+                <div class="toolbar-section">
+                    <h2 class="toolbar-title"><i class="fas fa-info-circle"></i> Instructions</h2>
+                    <ul style="padding-left: 20px; font-size: 0.9rem; line-height: 1.6; color: #cbd5e1;">
+                        <li>Drag components to the canvas</li>
+                        <li>Click on components to select</li>
+                        <li>Use Connection Mode to link components</li>
+                        <li>Right-click on connections to delete</li>
+                        <li>Junctions allow multiple connections</li>
+                        <li>Use Auto Route for complex paths</li>
+                        <li>Edit properties for detailed configuration</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="canvas-container">
+                <div class="canvas-toolbar">
+                    <button class="canvas-toolbar-btn active" id="selectMode">
+                        <i class="fas fa-mouse-pointer"></i> Select
+                    </button>
+                    <button class="canvas-toolbar-btn" id="panMode">
+                        <i class="fas fa-hand-paper"></i> Pan
+                    </button>
+                    <button class="canvas-toolbar-btn" id="zoomIn">
+                        <i class="fas fa-search-plus"></i> Zoom In
+                    </button>
+                    <button class="canvas-toolbar-btn" id="zoomOut">
+                        <i class="fas fa-search-minus"></i> Zoom Out
+                    </button>
+                    <button class="canvas-toolbar-btn" id="fitToScreen">
+                        <i class="fas fa-expand"></i> Fit to Screen
+                    </button>
+                </div>
+                <div id="networkCanvas">
+                    <div class="connection-mode" id="connectionModeIndicator">
+                        <i class="fas fa-link"></i> Connection Mode Active - Click on components to connect
+                    </div>
+                </div>
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="properties-panel">
+            <h3 class="properties-title"><i class="fas fa-sliders-h"></i> Component Properties</h3>
+            <div id="propertiesContent">
+                <p>Select a component to view and edit its properties</p>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <i class="fas fa-cube"></i>
+                <span>Components: <span class="status-value" id="componentCount">0</span></span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-plug"></i>
+                <span>Connections: <span class="status-value" id="connectionCount">0</span></span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-ruler-combined"></i>
+                <span>Total Fiber: <span class="status-value" id="fiberLength">0</span> meters</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-project-diagram"></i>
+                <span>Split Ratio: <span class="status-value" id="splitRatio">1:1</span></span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-signal"></i>
+                <span>Loss Budget: <span class="status-value" id="lossBudget">0.0</span> dB</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Network state
+        const network = {
+            components: [],
+            connections: [],
+            selectedComponent: null,
+            nextId: 1,
+            connectionMode: false,
+            connectionStart: null,
+            cableType: 'direct', // direct, duct, aerial
+            canvasScale: 1,
+            canvasOffset: { x: 0, y: 0 },
+            mode: 'select' // select, pan
+        };
+        
+        // DOM Elements
+        const canvas = document.getElementById('networkCanvas');
+        const componentItems = document.querySelectorAll('.component-item');
+        const editBtn = document.getElementById('editBtn');
+        const deleteBtn = document.getElementById('deleteBtn');
+        const duplicateBtn = document.getElementById('duplicateBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const connectionModeBtn = document.getElementById('connectionModeBtn');
+        const autoRouteBtn = document.getElementById('autoRouteBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const importBtn = document.getElementById('importBtn');
+        const importFile = document.getElementById('importFile');
+        const propertiesContent = document.getElementById('propertiesContent');
+        const componentCountEl = document.getElementById('componentCount');
+        const connectionCountEl = document.getElementById('connectionCount');
+        const fiberLengthEl = document.getElementById('fiberLength');
+        const splitRatioEl = document.getElementById('splitRatio');
+        const lossBudgetEl = document.getElementById('lossBudget');
+        const connectionModeIndicator = document.getElementById('connectionModeIndicator');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const cableTypeBtns = document.querySelectorAll('.cable-type-btn');
+        const selectModeBtn = document.getElementById('selectMode');
+        const panModeBtn = document.getElementById('panMode');
+        const zoomInBtn = document.getElementById('zoomIn');
+        const zoomOutBtn = document.getElementById('zoomOut');
+        const fitToScreenBtn = document.getElementById('fitToScreen');
+        
+        // Component definitions
+        const componentTypes = {
+            olt: { name: 'OLT', icon: 'fa-server', color: '#60a5fa', category: 'equipment' },
+            splitter: { name: 'Splitter', icon: 'fa-project-diagram', color: '#fbbf24', category: 'passive' },
+            fdh: { name: 'FDH', icon: 'fa-box-open', color: '#f87171', category: 'enclosure' },
+            fap: { name: 'FAP', icon: 'fa-home', color: '#34d399', category: 'access' },
+            terminal: { name: 'Terminal', icon: 'fa-plug', color: '#c084fc', category: 'customer' },
+            junction: { name: 'Junction', icon: 'fa-grip-lines', color: '#94a3b8', category: 'infrastructure' },
+            pole: { name: 'Pole', icon: 'fa-tower-broadcast', color: '#fdba74', category: 'infrastructure' },
+            manhole: { name: 'Manhole', icon: 'fa-dungeon', color: '#94a3b8', category: 'infrastructure' }
+        };
+        
+        // Initialize the application
+        function init() {
+            setupEventListeners();
+            updateStatus();
+            updateCanvasTransform();
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Component drag and drop
+            componentItems.forEach(item => {
+                item.addEventListener('mousedown', startDrag);
+            });
+            
+            // Canvas interactions
+            canvas.addEventListener('click', handleCanvasClick);
+            canvas.addEventListener('contextmenu', handleContextMenu);
+            canvas.addEventListener('mousedown', handleCanvasMouseDown);
+            canvas.addEventListener('mousemove', handleCanvasMouseMove);
+            canvas.addEventListener('mouseup', handleCanvasMouseUp);
+            
+            // Button actions
+            editBtn.addEventListener('click', editSelectedComponent);
+            deleteBtn.addEventListener('click', deleteSelectedComponent);
+            duplicateBtn.addEventListener('click', duplicateSelectedComponent);
+            clearBtn.addEventListener('click', clearAll);
+            connectionModeBtn.addEventListener('click', toggleConnectionMode);
+            autoRouteBtn.addEventListener('click', autoRoute);
+            exportBtn.addEventListener('click', exportNetwork);
+            importBtn.addEventListener('click', () => importFile.click());
+            importFile.addEventListener('change', importNetwork);
+            
+            // Cable type selection
+            cableTypeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    cableTypeBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    network.cableType = btn.dataset.type;
+                });
+            });
+            
+            // Canvas mode buttons
+            selectModeBtn.addEventListener('click', () => setCanvasMode('select'));
+            panModeBtn.addEventListener('click', () => setCanvasMode('pan'));
+            zoomInBtn.addEventListener('click', () => zoomCanvas(1.2));
+            zoomOutBtn.addEventListener('click', () => zoomCanvas(0.8));
+            fitToScreenBtn.addEventListener('click', fitToScreen);
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', handleKeyDown);
+            
+            // Window resize
+            window.addEventListener('resize', fitToScreen);
+        }
+        
+        // Set canvas mode
+        function setCanvasMode(mode) {
+            network.mode = mode;
+            selectModeBtn.classList.toggle('active', mode === 'select');
+            panModeBtn.classList.toggle('active', mode === 'pan');
+            
+            if (mode === 'select') {
+                canvas.style.cursor = 'default';
+            } else if (mode === 'pan') {
+                canvas.style.cursor = 'grab';
+            }
+        }
+        
+        // Zoom canvas
+        function zoomCanvas(factor) {
+            const newScale = Math.max(0.3, Math.min(3, network.canvasScale * factor));
+            network.canvasScale = newScale;
+            updateCanvasTransform();
+        }
+        
+        // Fit to screen
+        function fitToScreen() {
+            // Reset to default view
+            network.canvasScale = 1;
+            network.canvasOffset = { x: 0, y: 0 };
+            updateCanvasTransform();
+        }
+        
+        // Update canvas transform
+        function updateCanvasTransform() {
+            canvas.style.transform = `scale(${network.canvasScale}) translate(${network.canvasOffset.x}px, ${network.canvasOffset.y}px)`;
+        }
+        
+        // Pan variables
+        let isPanning = false;
+        let lastPanX = 0;
+        let lastPanY = 0;
+        
+        // Handle canvas mouse down
+        function handleCanvasMouseDown(e) {
+            if (network.mode === 'pan') {
+                isPanning = true;
+                lastPanX = e.clientX;
+                lastPanY = e.clientY;
+                canvas.style.cursor = 'grabbing';
+                e.preventDefault();
+            }
+        }
+        
+        // Handle canvas mouse move
+        function handleCanvasMouseMove(e) {
+            if (isPanning) {
+                const dx = e.clientX - lastPanX;
+                const dy = e.clientY - lastPanY;
+                network.canvasOffset.x += dx;
+                network.canvasOffset.y += dy;
+                updateCanvasTransform();
+                lastPanX = e.clientX;
+                lastPanY = e.clientY;
+                e.preventDefault();
+            }
+        }
+        
+        // Handle canvas mouse up
+        function handleCanvasMouseUp() {
+            if (isPanning) {
+                isPanning = false;
+                canvas.style.cursor = network.mode === 'pan' ? 'grab' : 'default';
+            }
+        }
+        
+        // Start dragging a component
+        function startDrag(e) {
+            if (network.mode !== 'select') return;
+            
+            const type = e.currentTarget.dataset.type;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left - network.canvasOffset.x) / network.canvasScale;
+            const y = (e.clientY - rect.top - network.canvasOffset.y) / network.canvasScale;
+            
+            createComponent(type, x, y);
+            e.preventDefault();
+        }
+        
+        // Create a new component
+        function createComponent(type, x, y) {
+            const id = `comp-${network.nextId++}`;
+            const component = {
+                id,
+                type,
+                x: Math.max(40, Math.min(x, canvas.offsetWidth / network.canvasScale - 40)),
+                y: Math.max(40, Math.min(y, canvas.offsetHeight / network.canvasScale - 40)),
+                connections: [],
+                properties: getDefaultProperties(type)
+            };
+            
+            network.components.push(component);
+            renderComponent(component);
+            updateStatus();
+        }
+        
+        // Get default properties for a component type
+        function getDefaultProperties(type) {
+            const baseProps = {
+                name: componentTypes[type].name,
+                id: '',
+                location: '',
+                notes: ''
+            };
+            
+            switch(type) {
+                case 'olt':
+                    return {
+                        ...baseProps,
+                        ports: 16,
+                        model: 'OLT-1000',
+                        vendor: 'Generic'
+                    };
+                case 'splitter':
+                    return {
+                        ...baseProps,
+                        ratio: '1:32',
+                        type: 'PLC',
+                        loss: 17.5
+                    };
+                case 'fdh':
+                    return {
+                        ...baseProps,
+                        capacity: 24,
+                        type: 'Outdoor',
+                        material: 'Fiberglass'
+                    };
+                case 'fap':
+                    return {
+                        ...baseProps,
+                        ports: 8,
+                        type: 'Wall Mount'
+                    };
+                case 'terminal':
+                    return {
+                        ...baseProps,
+                        type: 'ONT',
+                        model: 'ONT-500',
+                        vendor: 'Generic'
+                    };
+                case 'junction':
+                    return {
+                        ...baseProps,
+                        type: 'Splice Closure',
+                        capacity: 12
+                    };
+                case 'pole':
+                    return {
+                        ...baseProps,
+                        height: 10,
+                        material: 'Wood',
+                        number: ''
+                    };
+                case 'manhole':
+                    return {
+                        ...baseProps,
+                        depth: 2.5,
+                        diameter: 1.2,
+                        type: 'Concrete'
+                    };
+                default:
+                    return baseProps;
+            }
+        }
+        
+        // Render a component on the canvas
+        function renderComponent(component) {
+            const compEl = document.createElement('div');
+            compEl.className = 'component';
+            compEl.id = component.id;
+            compEl.dataset.type = component.type;
+            compEl.style.left = `${component.x - 40}px`;
+            compEl.style.top = `${component.y - 40}px`;
+            
+            const typeData = componentTypes[component.type];
+            compEl.innerHTML = `
+                <div class="component-icon" style="color: ${typeData.color}">
+                    <i class="fas ${typeData.icon}"></i>
+                </div>
+                <div class="component-label">${component.properties.name || typeData.name}</div>
+            `;
+            
+            // Make component draggable only in select mode
+            if (network.mode === 'select') {
+                compEl.addEventListener('mousedown', startComponentDrag);
+            }
+            compEl.addEventListener('click', selectComponent);
+            
+            canvas.appendChild(compEl);
+        }
+        
+        // Start dragging an existing component
+        function startComponentDrag(e) {
+            if (network.mode !== 'select') return;
+            
+            // Ignore if clicking on icon or label directly
+            if (e.target.classList.contains('component-icon') || 
+                e.target.classList.contains('component-label')) {
+                e = e.currentTarget;
+            } else if (!e.target.classList.contains('component')) {
+                return;
+            }
+            
+            const component = e;
+            const startX = parseFloat(component.style.left);
+            const startY = parseFloat(component.style.top);
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+            
+            function drag(e) {
+                const dx = (e.clientX - mouseX) / network.canvasScale;
+                const dy = (e.clientY - mouseY) / network.canvasScale;
+                component.style.left = `${startX + dx}px`;
+                component.style.top = `${startY + dy}px`;
+                
+                // Update component position in network data
+                const compId = component.id;
+                const comp = network.components.find(c => c.id === compId);
+                if (comp) {
+                    comp.x = startX + dx + 40;
+                    comp.y = startY + dy + 40;
+                    updateConnections(compId);
+                }
+            }
+            
+            function stopDrag() {
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', stopDrag);
+            }
+            
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', stopDrag);
+            
+            e.preventDefault();
+        }
+        
+        // Select a component
+        function selectComponent(e) {
+            if (network.mode !== 'select') return;
+            
+            // If in connection mode, handle connection
+            if (network.connectionMode) {
+                handleConnectionClick(e.currentTarget.id);
+                return;
+            }
+            
+            // Deselect previous
+            if (network.selectedComponent) {
+                const prevEl = document.getElementById(network.selectedComponent);
+                if (prevEl) prevEl.classList.remove('selected');
+            }
+            
+            // Select new
+            const compId = e.currentTarget.id;
+            network.selectedComponent = compId;
+            e.currentTarget.classList.add('selected');
+            
+            // Enable action buttons
+            editBtn.disabled = false;
+            deleteBtn.disabled = false;
+            duplicateBtn.disabled = false;
+            
+            // Show properties
+            showProperties(compId);
+            
+            e.stopPropagation();
+        }
+        
+        // Handle connection click
+        function handleConnectionClick(compId) {
+            if (!network.connectionStart) {
+                network.connectionStart = compId;
+                // Visual feedback
+                const startEl = document.getElementById(compId);
+                if (startEl) startEl.style.boxShadow = '0 0 0 3px #fbbf24, 0 0 15px rgba(251, 191, 36, 0.7)';
+            } else {
+                if (network.connectionStart !== compId) {
+                    createConnection(network.connectionStart, compId, network.cableType);
+                }
+                // Reset connection start
+                const startEl = document.getElementById(network.connectionStart);
+                if (startEl) startEl.style.boxShadow = '';
+                network.connectionStart = null;
+            }
+        }
+        
+        // Toggle connection mode
+        function toggleConnectionMode() {
+            network.connectionMode = !network.connectionMode;
+            connectionModeBtn.classList.toggle('btn-success', network.connectionMode);
+            connectionModeBtn.classList.toggle('btn-primary', !network.connectionMode);
+            connectionModeBtn.innerHTML = network.connectionMode ? 
+                '<i class="fas fa-times"></i> Cancel Connection' : 
+                '<i class="fas fa-link"></i> Connection Mode';
+            connectionModeIndicator.classList.toggle('active', network.connectionMode);
+            
+            if (!network.connectionMode && network.connectionStart) {
+                const startEl = document.getElementById(network.connectionStart);
+                if (startEl) startEl.style.boxShadow = '';
+                network.connectionStart = null;
+            }
+        }
+        
+        // Handle canvas click (deselect)
+        function handleCanvasClick(e) {
+            if (e.target === canvas && network.mode === 'select') {
+                if (network.selectedComponent) {
+                    const prevEl = document.getElementById(network.selectedComponent);
+                    if (prevEl) prevEl.classList.remove('selected');
+                    network.selectedComponent = null;
+                    editBtn.disabled = true;
+                    deleteBtn.disabled = true;
+                    duplicateBtn.disabled = true;
+                    propertiesContent.innerHTML = '<p>Select a component to view and edit its properties</p>';
+                }
+                
+                // Exit connection mode if clicking on canvas
+                if (network.connectionMode && network.connectionStart) {
+                    const startEl = document.getElementById(network.connectionStart);
+                    if (startEl) startEl.style.boxShadow = '';
+                    network.connectionStart = null;
+                }
+            }
+        }
+        
+        // Handle context menu (for connections)
+        function handleContextMenu(e) {
+            if (e.target.classList.contains('connection')) {
+                e.preventDefault();
+                const connectionId = e.target.dataset.id;
+                deleteConnection(connectionId);
+                return false;
+            }
+        }
+        
+        // Create a connection between two components
+        function createConnection(startId, endId, cableType = 'direct') {
+            // Check if connection already exists
+            const existing = network.connections.find(c => 
+                (c.start === startId && c.end === endId) || 
+                (c.start === endId && c.end === startId)
+            );
+            
+            if (existing) return;
+            
+            // Calculate distance for fiber length
+            const startComp = network.components.find(c => c.id === startId);
+            const endComp = network.components.find(c => c.id === endId);
+            if (!startComp || !endComp) return;
+            
+            const dx = startComp.x - endComp.x;
+            const dy = startComp.y - endComp.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            const id = `conn-${network.nextId++}`;
+            const connection = { 
+                id, 
+                start: startId, 
+                end: endId,
+                type: cableType,
+                length: distance
+            };
+            network.connections.push(connection);
+            
+            // Add to component connection lists
+            startComp.connections.push(id);
+            endComp.connections.push(id);
+            
+            renderConnection(connection);
+            updateStatus();
+        }
+        
+        // Render a connection
+        function renderConnection(connection) {
+            const startComp = document.getElementById(connection.start);
+            const endComp = document.getElementById(connection.end);
+            
+            if (!startComp || !endComp) return;
+            
+            const startRect = startComp.getBoundingClientRect();
+            const endRect = endComp.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+            
+            const startX = startRect.left + startRect.width/2 - canvasRect.left;
+            const startY = startRect.top + startRect.height/2 - canvasRect.top;
+            const endX = endRect.left + endRect.width/2 - canvasRect.left;
+            const endY = endRect.top + endRect.height/2 - canvasRect.top;
+            
+            const length = Math.sqrt(Math.pow(endX - startX, 2) + Math.pow(endY - startY, 2));
+            const angle = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
+            
+            const connEl = document.createElement('div');
+            connEl.className = `connection ${connection.type}`;
+            connEl.dataset.id = connection.id;
+            connEl.style.width = `${length}px`;
+            connEl.style.left = `${startX}px`;
+            connEl.style.top = `${startY}px`;
+            connEl.style.transform = `rotate(${angle}deg)`;
+            
+            // Add context menu for deletion
+            connEl.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                deleteConnection(connection.id);
+            });
+            
+            canvas.appendChild(connEl);
+        }
+        
+        // Update connections for a component
+        function updateConnections(compId) {
+            // Remove existing connections for this component
+            const connectionsToRemove = network.connections.filter(c => 
+                c.start === compId || c.end === compId
+            );
+            
+            connectionsToRemove.forEach(conn => {
+                const connEl = document.querySelector(`.connection[data-id="${conn.id}"]`);
+                if (connEl) connEl.remove();
+            });
+            
+            // Re-render connections
+            connectionsToRemove.forEach(conn => {
+                renderConnection(conn);
+            });
+        }
+        
+        // Delete a connection
+        function deleteConnection(connId) {
+            // Remove from network data
+            network.connections = network.connections.filter(c => c.id !== connId);
+            
+            // Remove from component connection lists
+            network.components.forEach(comp => {
+                comp.connections = comp.connections.filter(id => id !== connId);
+            });
+            
+            // Remove from DOM
+            const connEl = document.querySelector(`.connection[data-id="${connId}"]`);
+            if (connEl) connEl.remove();
+            
+            updateStatus();
+        }
+        
+        // Auto route connections
+        function autoRoute() {
+            if (!network.selectedComponent) {
+                alert('Please select a component to auto-route from');
+                return;
+            }
+            
+            // Find all unconnected components of certain types
+            const selectedComp = network.components.find(c => c.id === network.selectedComponent);
+            if (!selectedComp) return;
+            
+            // For demo, connect to all terminals
+            const terminals = network.components.filter(c => c.type === 'terminal');
+            terminals.forEach(terminal => {
+                if (!selectedComp.connections.some(connId => {
+                    const conn = network.connections.find(c => c.id === connId);
+                    return conn && (conn.start === terminal.id || conn.end === terminal.id);
+                })) {
+                    createConnection(selectedComp.id, terminal.id, network.cableType);
+                }
+            });
+            
+            updateStatus();
+        }
+        
+        // Show properties panel
+        function showProperties(compId) {
+            const comp = network.components.find(c => c.id === compId);
+            if (!comp) return;
+            
+            const typeData = componentTypes[comp.type];
+            let html = `
+                <div class="property-group">
+                    <div class="property-row">
+                        <div class="property-label">Type:</div>
+                        <div class="property-value">${typeData.name}</div>
+                    </div>
+                    <div class="property-row">
+                        <div class="property-label">ID:</div>
+                        <div class="property-value">${comp.id}</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="prop-name">Name/Label</label>
+                    <input type="text" id="prop-name" value="${comp.properties.name || ''}">
+                </div>
+            `;
+            
+            // Add type-specific properties
+            switch(comp.type) {
+                case 'olt':
+                    html += `
+                        <div class="input-group">
+                            <label for="prop-ports">Number of Ports</label>
+                            <input type="number" id="prop-ports" value="${comp.properties.ports || 16}">
+                        </div>
+                        <div class="input-group">
+                            <label for="prop-model">Model</label>
+                            <input type="text" id="prop-model" value="${comp.properties.model || ''}">
+                        </div>
+                        <div class="input-group">
+                            <label for="prop-vendor">Vendor</label>
+                            <input type="text" id="prop-vendor" value="${comp.properties.vendor || ''}">
+                        </div>
+                    `;
+                    break;
+                case 'splitter':
+                    html += `
+                        <div class="input-group">
+                            <label for="prop-ratio">Split Ratio</label>
+                            <select id="prop-ratio">
+                                <option value="1:2" ${comp.properties.ratio === '1:2' ? 'selected' : ''}>1:2</option>
+                                <option value="1:4" ${comp.properties.ratio === '1:4' ? 'selected' : ''}>1:4</option>
+                                <option value="1:8" ${comp.properties.ratio === '1:8' ? 'selected' : ''}>1:8</option>
+                                <option value="1:16" ${comp.properties.ratio === '1:16' ? 'selected' : ''}>1:16</option>
+                                <option value="1:32" ${comp.properties.ratio === '1:32' ? 'selected' : ''}>1:32</option>
+                                <option value="1:64" ${comp.properties.ratio === '1:64' ? 'selected' : ''}>1:64</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="prop-loss">Insertion Loss (dB)</label>
+                            <input type="number" step="0.1" id="prop-loss" value="${comp.properties.loss || 17.5}">
+                        </div>
+                    `;
+                    break;
+                case 'junction':
+                    html += `
+                        <div class="input-group">
+                            <label for="prop-capacity">Fiber Capacity</label>
+                            <input type="number" id="prop-capacity" value="${comp.properties.capacity || 12}">
+                        </div>
+                        <div class="input-group">
+                            <label for="prop-jtype">Junction Type</label>
+                            <select id="prop-jtype">
+                                <option value="Splice Closure" ${comp.properties.type === 'Splice Closure' ? 'selected' : ''}>Splice Closure</option>
+                                <option value="Distribution Point" ${comp.properties.type === 'Distribution Point' ? 'selected' : ''}>Distribution Point</option>
+                                <option value="Terminal Box" ${comp.properties.type === 'Terminal Box' ? 'selected' : ''}>Terminal Box</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+                case 'pole':
+                    html += `
+                        <div class="input-group">
+                            <label for="prop-height">Height (m)</label>
+                            <input type="number" step="0.1" id="prop-height" value="${comp.properties.height || 10}">
+                        </div>
+                        <div class="input-group">
+                            <label for="prop-pnumber">Pole Number</label>
+                            <input type="text" id="prop-pnumber" value="${comp.properties.number || ''}">
+                        </div>
+                    `;
+                    break;
+                case 'manhole':
+                    html += `
+                        <div class="input-group">
+                            <label for="prop-depth">Depth (m)</label>
+                            <input type="number" step="0.1" id="prop-depth" value="${comp.properties.depth || 2.5}">
+                        </div>
+                        <div class="input-group">
+                            <label for="prop-diameter">Diameter (m)</label>
+                            <input type="number" step="0.1" id="prop-diameter" value="${comp.properties.diameter || 1.2}">
+                        </div>
+                    `;
+                    break;
+            }
+            
+            html += `
+                <div class="input-group">
+                    <label for="prop-location">Location</label>
+                    <input type="text" id="prop-location" value="${comp.properties.location || ''}">
+                </div>
+                <div class="input-group">
+                    <label for="prop-notes">Notes</label>
+                    <textarea id="prop-notes" rows="2" style="padding: 8px; width: 100%; border-radius: 6px; border: 1px solid #334155; background: rgba(30, 40, 70, 0.7); color: white;">${comp.properties.notes || ''}</textarea>
+                </div>
+                <button id="savePropertiesBtn" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                    <i class="fas fa-save"></i> Save Properties
+                </button>
+            `;
+            
+            propertiesContent.innerHTML = html;
+            
+            // Add event listener to save button
+            document.getElementById('savePropertiesBtn').addEventListener('click', () => {
+                saveProperties(compId);
+            });
+        }
+        
+        // Save properties
+        function saveProperties(compId) {
+            const comp = network.components.find(c => c.id === compId);
+            if (!comp) return;
+            
+            comp.properties.name = document.getElementById('prop-name').value || componentTypes[comp.type].name;
+            comp.properties.location = document.getElementById('prop-location').value;
+            comp.properties.notes = document.getElementById('prop-notes').value;
+            
+            // Type-specific properties
+            switch(comp.type) {
+                case 'olt':
+                    comp.properties.ports = parseInt(document.getElementById('prop-ports').value) || 16;
+                    comp.properties.model = document.getElementById('prop-model').value;
+                    comp.properties.vendor = document.getElementById('prop-vendor').value;
+                    break;
+                case 'splitter':
+                    comp.properties.ratio = document.getElementById('prop-ratio').value;
+                    comp.properties.loss = parseFloat(document.getElementById('prop-loss').value) || 17.5;
+                    break;
+                case 'junction':
+                    comp.properties.capacity = parseInt(document.getElementById('prop-capacity').value) || 12;
+                    comp.properties.type = document.getElementById('prop-jtype').value;
+                    break;
+                case 'pole':
+                    comp.properties.height = parseFloat(document.getElementById('prop-height').value) || 10;
+                    comp.properties.number = document.getElementById('prop-pnumber').value;
+                    break;
+                case 'manhole':
+                    comp.properties.depth = parseFloat(document.getElementById('prop-depth').value) || 2.5;
+                    comp.properties.diameter = parseFloat(document.getElementById('prop-diameter').value) || 1.2;
+                    break;
+            }
+            
+            // Update label on canvas
+            const compEl = document.getElementById(compId);
+            if (compEl) {
+                compEl.querySelector('.component-label').textContent = comp.properties.name;
+            }
+            
+            // Show success message
+            const saveBtn = document.getElementById('savePropertiesBtn');
+            saveBtn.innerHTML = '<i class="fas fa-check"></i> Saved!';
+            setTimeout(() => {
+                saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Properties';
+            }, 2000);
+        }
+        
+        // Edit selected component
+        function editSelectedComponent() {
+            if (!network.selectedComponent) return;
+            showProperties(network.selectedComponent);
+        }
+        
+        // Duplicate selected component
+        function duplicateSelectedComponent() {
+            if (!network.selectedComponent) return;
+            
+            const original = network.components.find(c => c.id === network.selectedComponent);
+            if (!original) return;
+            
+            // Create duplicate with offset position
+            const id = `comp-${network.nextId++}`;
+            const component = {
+                id,
+                type: original.type,
+                x: original.x + 60,
+                y: original.y + 60,
+                connections: [],
+                properties: {...original.properties}
+            };
+            
+            network.components.push(component);
+            renderComponent(component);
+            updateStatus();
+        }
+        
+        // Delete selected component
+        function deleteSelectedComponent() {
+            if (!network.selectedComponent) return;
+            
+            const compId = network.selectedComponent;
+            
+            // Remove connections associated with this component
+            const connectionsToRemove = network.connections.filter(c => 
+                c.start === compId || c.end === compId
+            );
+            
+            connectionsToRemove.forEach(conn => {
+                deleteConnection(conn.id);
+            });
+            
+            // Remove component from network data
+            network.components = network.components.filter(c => c.id !== compId);
+            
+            // Remove from DOM
+            const compEl = document.getElementById(compId);
+            if (compEl) compEl.remove();
+            
+            // Deselect
+            network.selectedComponent = null;
+            editBtn.disabled = true;
+            deleteBtn.disabled = true;
+            duplicateBtn.disabled = true;
+            propertiesContent.innerHTML = '<p>Select a component to view and edit its properties</p>';
+            
+            updateStatus();
+        }
+        
+        // Clear all components and connections
+        function clearAll() {
+            if (!confirm('Are you sure you want to clear the entire network? This cannot be undone.')) return;
+            
+            // Clear DOM
+            canvas.innerHTML = '<div class="connection-mode" id="connectionModeIndicator"><i class="fas fa-link"></i> Connection Mode Active - Click on components to connect</div>';
+            
+            // Reset network state
+            network.components = [];
+            network.connections = [];
+            network.selectedComponent = null;
+            network.nextId = 1;
+            network.connectionMode = false;
+            network.connectionStart = null;
+            
+            // Disable buttons
+            editBtn.disabled = true;
+            deleteBtn.disabled = true;
+            duplicateBtn.disabled = true;
+            connectionModeBtn.classList.remove('btn-success');
+            connectionModeBtn.classList.add('btn-primary');
+            connectionModeBtn.innerHTML = '<i class="fas fa-link"></i> Connection Mode';
+            connectionModeIndicator.classList.remove('active');
+            
+            propertiesContent.innerHTML = '<p>Select a component to view and edit its properties</p>';
+            
+            updateStatus();
+        }
+        
+        // Export network
+        function exportNetwork() {
+            const dataStr = JSON.stringify(network, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'ftth_network.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        // Import network
+        function importNetwork(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    // Clear current network
+                    clearAll();
+                    // Restore network state
+                    network.components = data.components;
+                    network.connections = data.connections;
+                    network.nextId = data.nextId || 1;
+                    
+                    // Render all components
+                    network.components.forEach(comp => {
+                        renderComponent(comp);
+                    });
+                    
+                    // Render all connections
+                    network.connections.forEach(conn => {
+                        renderConnection(conn);
+                    });
+                    
+                    updateStatus();
+                    importFile.value = '';
+                } catch (err) {
+                    alert('Error importing network: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        // Handle keyboard shortcuts
+        function handleKeyDown(e) {
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+                if (network.selectedComponent) {
+                    deleteSelectedComponent();
+                }
+            }
+            
+            if (e.key === 'Escape') {
+                if (network.selectedComponent) {
+                    const prevEl = document.getElementById(network.selectedComponent);
+                    if (prevEl) prevEl.classList.remove('selected');
+                    network.selectedComponent = null;
+                    editBtn.disabled = true;
+                    deleteBtn.disabled = true;
+                    duplicateBtn.disabled = true;
+                    propertiesContent.innerHTML = '<p>Select a component to view and edit its properties</p>';
+                }
+                
+                // Exit connection mode
+                if (network.connectionMode) {
+                    toggleConnectionMode();
+                }
+            }
+            
+            // Ctrl+C for duplicate
+            if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
+                if (network.selectedComponent) {
+                    duplicateSelectedComponent();
+                }
+            }
+            
+            // Ctrl+D for delete
+            if ((e.ctrlKey || e.metaKey) && e.key === 'd') {
+                if (network.selectedComponent) {
+                    deleteSelectedComponent();
+                }
+            }
+        }
+        
+        // Calculate network statistics
+        function calculateNetworkStats() {
+            // Total fiber length
+            let totalLength = 0;
+            network.connections.forEach(conn => {
+                totalLength += conn.length || 0;
+            });
+            
+            // Split ratio (simplified - just count splitters)
+            const splitters = network.components.filter(c => c.type === 'splitter');
+            let splitRatio = '1:1';
+            if (splitters.length > 0) {
+                // For simplicity, take the first splitter's ratio
+                splitRatio = splitters[0].properties.ratio || '1:32';
+            }
+            
+            // Loss budget (simplified calculation)
+            let lossBudget = 0;
+            // Add splitter loss
+            splitters.forEach(splitter => {
+                lossBudget += parseFloat(splitter.properties.loss) || 17.5;
+            });
+            // Add fiber loss (0.35 dB/km for single mode)
+            lossBudget += (totalLength / 1000) * 0.35;
+            // Add connector losses (0.3 dB per connection)
+            lossBudget += network.connections.length * 0.3;
+            
+            return {
+                totalLength: Math.round(totalLength),
+                splitRatio,
+                lossBudget: lossBudget.toFixed(1)
+            };
+        }
+        
+        // Update status bar
+        function updateStatus() {
+            const stats = calculateNetworkStats();
+            componentCountEl.textContent = network.components.length;
+            connectionCountEl.textContent = network.connections.length;
+            fiberLengthEl.textContent = stats.totalLength;
+            splitRatioEl.textContent = stats.splitRatio;
+            lossBudgetEl.textContent = stats.lossBudget;
+        }
+        
+        // Initialize the app
+        window.addEventListener('DOMContentLoaded', init);
+        
+        // Demo: Add some sample components on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                createComponent('olt', 200, 150);
+                createComponent('splitter', 400, 150);
+                createComponent('fdh', 600, 150);
+                createComponent('junction', 500, 250);
+                createComponent('pole', 300, 350);
+                createComponent('fap', 400, 350);
+                createComponent('fap', 600, 350);
+                createComponent('terminal', 350, 500);
+                createComponent('terminal', 450, 500);
+                createComponent('manhole', 550, 450);
+                
+                // Create some connections
+                setTimeout(() => {
+                    createConnection('comp-1', 'comp-2', 'duct');
+                    createConnection('comp-2', 'comp-3', 'duct');
+                    createConnection('comp-3', 'comp-4', 'direct');
+                    createConnection('comp-4', 'comp-6', 'aerial');
+                    createConnection('comp-4', 'comp-7', 'aerial');
+                    createConnection('comp-6', 'comp-8', 'direct');
+                    createConnection('comp-7', 'comp-9', 'direct');
+                    createConnection('comp-3', 'comp-10', 'duct');
+                }, 500);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
